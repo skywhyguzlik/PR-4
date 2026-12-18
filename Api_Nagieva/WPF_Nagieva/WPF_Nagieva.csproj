@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <Compile Include="../Api_Nagieva/DTO/*.cs" Link="DTO/%(Filename)%(Extension)" />
+    <Compile Include="../Api_Nagieva/Models/OrderStatus.cs" Link="DTO/OrderStatus.cs" />
+    <Content Include="Images/*.jpg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

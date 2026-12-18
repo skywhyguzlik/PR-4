@@ -1,0 +1,3 @@
+- [Red Apple](https://commons.wikimedia.org/wiki/File:Red_Apple.jpg) — Abhijit Tembhekar, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- [Banana-Single](https://commons.wikimedia.org/wiki/File:Banana-Single.jpg) и [Orange-Fruit-Pieces](https://commons.wikimedia.org/wiki/File:Orange-Fruit-Pieces.jpg) — Evan-Amos, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [Pineapple and cross section](https://commons.wikimedia.org/wiki/File:Pineapple_and_cross_section.jpg) — Fir0002/Flagstaffotos, [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).

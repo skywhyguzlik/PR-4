@@ -1,0 +1,19 @@
+<Window x:Class="WPF_Nagieva.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Долька • фруктовая лавка" Width="1150" Height="820" MinWidth="830" MinHeight="620" Background="#F6F6EF" Foreground="#193E32" FontFamily="Segoe UI" FontSize="15" WindowStartupLocation="CenterScreen">
+<Window.Resources>
+<Style TargetType="Button">
+<Setter Property="Background" Value="#195841"/><Setter Property="Foreground" Value="White"/>
+<Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="3"/><Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+<Border x:Name="Box" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value="0.8"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="TextBox"><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="3"/></Style>
+<Style TargetType="ComboBox"><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="3"/></Style>
+</Window.Resources>
+<DockPanel Margin="26,16">
+<WrapPanel DockPanel.Dock="Top" Name="Nav"/>
+<TextBlock DockPanel.Dock="Top" Name="TitleText" Margin="4,16,0,12" FontSize="29" FontWeight="SemiBold"/>
+<TextBlock DockPanel.Dock="Bottom" Margin="4,7" FontSize="12" Foreground="#496354" Text="Фото • Abhijit Tembhekar   /   Evan-Amos   /   Fir0002/Flagstaffotos     ·     Wikimedia Commons"/><ScrollViewer Name="Scroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"><StackPanel Name="Body"/></ScrollViewer>
+</DockPanel>
+</Window>
