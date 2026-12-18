@@ -6,11 +6,11 @@ static class PickupPointService
         int id = c.Id;
         string text = c.Text?.Trim() ?? "";
         Check(text.Length > 0, "Введите адрес.");
-        if (id > 0 && db.Num("SELECT count(*) FROM Orders WHERE point=$0", id) > 0 && db.Num("SELECT name<>$1 FROM Points WHERE id=$0", id, text) > 0)
+        if (id > 0 && db.Num("SELECT count(*) FROM dbo.Orders WHERE point=@p0", id) > 0 && db.Num("SELECT COUNT(*) FROM dbo.Points WHERE id=@p0 AND name<>@p1", id, text) > 0)
         {
-            db.Run("UPDATE Points SET active=0 WHERE id=$0", id);
+            db.Run("UPDATE dbo.Points SET active=0 WHERE id=@p0", id);
             id = 0;
         }
-        db.Run("INSERT INTO Points VALUES(nullif($0,0),$1,$2) ON CONFLICT(id) DO UPDATE SET name=$1,active=$2", id, text, c.Active);
+        db.Run("IF @p0=0 INSERT INTO dbo.Points(name,active) VALUES(@p1,@p2); ELSE UPDATE dbo.Points SET name=@p1,active=@p2 WHERE id=@p0", id, text, c.Active);
     }
 }

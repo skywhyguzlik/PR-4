@@ -6,6 +6,6 @@ static class CategoryService
         int id = c.Id;
         string text = c.Text?.Trim() ?? "";
         Check(text.Length > 0, "Введите категорию.");
-        db.Run("INSERT INTO Categories VALUES(nullif($0,0),$1) ON CONFLICT(id) DO UPDATE SET name=$1", id, text);
+        db.Run("IF @p0=0 INSERT INTO dbo.Categories(name) VALUES(@p1); ELSE UPDATE dbo.Categories SET name=@p1 WHERE id=@p0", id, text);
     }
 }
