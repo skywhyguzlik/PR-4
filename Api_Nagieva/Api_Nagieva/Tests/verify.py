@@ -1,7 +1,7 @@
-import os, json, subprocess, tempfile, time, urllib.request, urllib.error, pathlib, sqlite3
+import os, json, subprocess, tempfile, time, urllib.request, urllib.error, pathlib, uuid, socket
 root=pathlib.Path(__file__).resolve().parent
 def call(path, body=None, token='', code=200):
-    req=urllib.request.Request('http://127.0.0.1:5184/'+path, None if body is None else json.dumps(body).encode(),
+    req=urllib.request.Request(f'http://127.0.0.1:{port}/'+path, None if body is None else json.dumps(body).encode(),
         {'Content-Type':'application/json','Authorization':'Bearer '+token})
     try: resp=urllib.request.urlopen(req,timeout=6)
     except urllib.error.HTTPError as error: resp=error
@@ -49,29 +49,60 @@ def test():
     change('review',1,5,'Отлично')
     change('review',1,3,'Нормально',t=other)
     assert state('')['products'][0]['rating']==4
+    change('review',1,4,'Хорошо')
+    assert state('')['products'][0]['rating']==3.5
     change('moderate',1,t=a)
     assert state()['products'][0]['rating']==3
     change('category',0,text='Новые',t=a)
     change('point',0,text='Площадь',t=a)
     call('product',dict(product,id=0,name='Новый товар',category=3),a)
     assert len(state()['products'])==7 and len(state()['points'])==3
+    # Two buyers race to purchase the final unit.
+    from concurrent.futures import ThreadPoolExecutor
+    call('product',dict(product,id=0,name='Последняя упаковка',stock=1),a)
+    last=state()['products'][-1]
+    def buy_one(who):
+        payload=json.dumps(dict(id=last['id'],qty=last['price'],point=1)).encode()
+        req=urllib.request.Request(f'http://127.0.0.1:{port}/change/buy',payload,
+            {'Content-Type':'application/json','Authorization':'Bearer '+who})
+        try:
+            with urllib.request.urlopen(req,timeout=10) as result:return result.status
+        except urllib.error.HTTPError as error:return error.code
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(buy_one,[token,other]))==[200,400]
+    assert state()['products'][-1]['stock']==0
     call('logout',{},token)
     change('cart',qty=1,code=401)
-with tempfile.TemporaryDirectory() as temp:
-    file=pathlib.Path(temp)/'test.db'
-    proc=subprocess.Popen(['dotnet',str(root.parent/'bin/Debug/net9.0/Api_Nagieva.dll')],cwd=temp,
-        env=dict(os.environ,MARKET_ADMIN='testAdmin9',MARKET_DB=f'Data Source={file};Foreign Keys=True'),
-        stdout=subprocess.DEVNULL)
-    try:
-        for i in range(40):
-            assert proc.poll() is None
-            try:call('state');break
-            except urllib.error.URLError:time.sleep(.2)
-        test()
-        con=sqlite3.connect(file)
-        assert not con.execute('pragma foreign_key_check').fetchall()
-        assert con.execute("select hash from Users where login='test'").fetchone()[0]!='example88'
-        con.close()
-        print('OK')
-    finally:
-        proc.terminate();proc.wait()
+
+    assert state(other)['products'][0]['name']=='Красные яблоки'
+    change('category',3,text='Сезонные',t=a)
+    change('point',1,text='ул. Лесная, 9',t=a)
+    assert 'Садовая' in next(o for o in state(a)['orders'] if o['id']==2)['destination']
+    assert any(c['name']=='Сезонные' for c in state(other)['categories'])
+
+server = os.environ.get('MARKET_TEST_SERVER', r'.\SQLEXPRESS')
+database = 'PR4_Test_' + uuid.uuid4().hex
+def sql(statement, catalog='master'):
+    subprocess.run(['sqlcmd','-S',server,'-E','-C','-b','-d',catalog,'-Q',statement],check=True)
+with socket.socket() as sock:
+    sock.bind(('127.0.0.1',0))
+    port = sock.getsockname()[1]
+conn = f'Server={server};Database={database};Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+sql(f'CREATE DATABASE [{database}]')
+try:
+    with tempfile.TemporaryDirectory() as temp:
+        proc=subprocess.Popen(['dotnet',str(root.parent/'bin/Debug/net9.0/Api_Nagieva.dll')],cwd=temp,
+            env=dict(os.environ,MARKET_ADMIN='testAdmin9',MARKET_DB=conn,MarketPort=str(port)))
+        try:
+            for i in range(90):
+                assert proc.poll() is None
+                try:call('state');break
+                except urllib.error.URLError:time.sleep(.2)
+            test()
+            sql("IF EXISTS(SELECT 1 FROM dbo.Users WHERE login='test' AND hash='example88') THROW 50001, 'Password stored in plain text', 1;",database)
+            sql("DBCC CHECKCONSTRAINTS WITH ALL_CONSTRAINTS",database)
+            print('OK')
+        finally:
+            proc.terminate();proc.wait()
+finally:
+    sql(f'DROP DATABASE [{database}]')

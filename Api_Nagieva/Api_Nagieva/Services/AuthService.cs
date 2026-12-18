@@ -21,10 +21,10 @@ static class AuthService
         {
             Check(input.Password == input.Repeat, "Пароли не совпадают.");
             Check(login != "admin", "Логин занят.");
-            db.Run("INSERT INTO Users(login,hash) VALUES($0,$1)", login, hasher.HashPassword(login, input.Password!));
+            db.Run("INSERT INTO dbo.Users(login,hash) VALUES(@p0,@p1)", login, hasher.HashPassword(login, input.Password!));
         }
         else Check(mode == "login", "Неизвестный режим.");
-        var row = db.Read("SELECT id,hash,admin FROM Users WHERE login=$0", r => (Id: r.GetInt32(0), Hash: r.GetString(1), Admin: r.GetBoolean(2)), login).SingleOrDefault();
+        var row = db.Read("SELECT id,hash,admin FROM dbo.Users WHERE login=@p0", r => (Id: r.GetInt32(0), Hash: r.GetString(1), Admin: r.GetBoolean(2)), login).SingleOrDefault();
         if (row.Id == 0 || hasher.VerifyHashedPassword(login, row.Hash, input.Password!) == PasswordVerificationResult.Failed)
             return Results.Text("Неверный логин или пароль.", statusCode: 401);
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
